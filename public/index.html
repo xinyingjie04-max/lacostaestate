@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>共享卡池抽卡</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>共享卡池抽卡</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- 登录面板 -->
+<div id="login-panel" class="panel">
+  <img src="title.png" alt="开始兑换" style="display: block; margin: 0 auto 30px auto; width: 250px;">
+  
+  <label style="font-size: 18px !important; font-weight: bold; color: #111;">
+    玩家姓名
+    <input id="login-name" maxlength="20" placeholder="输入姓名">
+  </label>
+
+  <label style="display: flex; justify-content: space-between; align-items: center; margin-top: 15px;">
+    <span style="font-size: 18px !important; font-weight: bold; color: #111;">仁慈</span>
+    <span id="mercy-value-display" style="color: #ffb347; font-weight: bold; font-size: 18px;">0</span>
+  </label>
+  
+  <!-- 5颗子弹 -->
+  <div id="mercy-selector" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; cursor: pointer; user-select: none;">
+    <div id="mercy-zero-zone" style="flex: 1; height: 100%; min-height: 30px; display: flex; align-items: center;">
+      <span style="font-size: 16px !important; color: #111;">(点此归零)</span>
+    </div>
+    <img class="mercy-bullet" data-val="1" src="bullet-off.png" style="width: 12%; transition: 0.2s;">
+    <img class="mercy-bullet" data-val="2" src="bullet-off.png" style="width: 12%; transition: 0.2s;">
+    <img class="mercy-bullet" data-val="3" src="bullet-off.png" style="width: 12%; transition: 0.2s;">
+    <img class="mercy-bullet" data-val="4" src="bullet-off.png" style="width: 12%; transition: 0.2s;">
+    <img class="mercy-bullet" data-val="5" src="bullet-off.png" style="width: 12%; transition: 0.2s;">
+  </div>
+
+  <input type="hidden" id="login-mercy" value="0">
+  <button id="login-btn" class="primary" style="background: #111 !important; color: #fff !important; font-size: 18px !important; font-weight: bold !important;">进入游戏</button>
+</div> <!-- 👈 登录面板完美闭合 -->
+
+<!-- 游戏面板 -->
+<div id="game-panel" class="panel hidden">
+  <header>
+    <div class="who">
+      <span id="user-name"></span>
+      <span class="dot">·</span>
+      <span>点数 <b id="user-points">0</b></span>
+    </div>
+    <button id="logout-btn" class="ghost">切换账号</button>
+  </header>
+
+  <!-- 管理员面板 -->
+  <section class="admin-panel hidden" id="admin-panel">
+    <h2 style="color: #ffb347;">👑 管理员面板 · 玩家管理</h2>
+    <div class="admin-users" id="admin-users-list"></div>
+    <button id="refresh-admin-btn" class="ghost" style="margin-top: 12px; width: 100%;">刷新玩家列表</button>
+    <h2 style="color: #ff6b6b; margin-top: 30px;">⚔️ 拥有【武器】的玩家名单</h2>
+    <div id="weapon-owners-list" style="font-size: 14px; line-height: 2; background: rgba(0,0,0,0.2); padding: 10px 15px; border-radius: 8px;"></div>
+    <h2 style="color: #ffb347; margin-top: 30px;">📦 全局卡池状态（实体库存）</h2>
+    <div class="admin-pool-status" id="admin-pool-status" style="font-size: 14px; line-height: 2; background: rgba(0,0,0,0.2); padding: 10px 15px; border-radius: 8px;"></div>
+  </section>
+
+  <!-- 普通玩家区域 -->
+  <div id="normal-game-area">
+    <section class="hand">
+      <div id="vending-container" style="position: relative; width: 100%; height: 400px; display: flex; justify-content: center; align-items: center; margin-bottom: 20px;">
+        <div id="vending-mask" style="position: absolute; top: 33%; left: 50%; transform: translateX(-50%); width: 38%; height: 32%; overflow: hidden; z-index: 1;">
+          <img id="falling-card-img" src="" style="position: absolute; top: -400px; left: 50%; transform: translateX(-50%); width: 100%; height: 100%; object-fit: contain; cursor: pointer; transition: top 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);">
+        </div>
+        <img src="vending-machine.png" style="height: 100%; width: auto; object-fit: contain; z-index: 2; pointer-events: none;">
+      </div>
+
+      <h2>我的卡牌（最多 2 张）</h2>
+      <div class="slots" id="slots"></div>
+    </section>
+
+    <div class="actions" style="display: flex; flex-direction: column; gap: 12px; margin-top: 20px;">
+      <button id="draw-btn" class="draw" style="width: 100%;">抽卡</button>
+      <button id="upload-btn" class="ghost" style="width: 100%; padding: 12px; font-size: 14px;">兑换点数</button>
+      <input type="file" id="image-upload" accept="image/png, image/jpeg" style="display: none;">
+    </div>
+  </div>
+</div> <!-- 👈 游戏面板完美闭合 -->
+
+<!-- 👇 弹窗独立放在最外层，不干扰任何面板 👇 -->
+<!-- 👇 卡牌确认与查看弹窗 👇 -->
+<div id="image-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0, 0, 0, 0.85); z-index: 9999; flex-direction: column; justify-content: center; align-items: center; backdrop-filter: blur(5px);">
+  
+  <!-- 图片展示区 -->
+  <div style="display: flex; gap: 20px; align-items: center; justify-content: center; width: 90%; height: 75vh;">
+    <!-- 主图（就是原本的卡牌） -->
+    <img id="modal-img" src="" style="max-height: 100%; max-width: 60%; object-fit: contain; filter: drop-shadow(0 0 20px rgba(0,0,0,0.8));">
+    
+    <!-- 附加图（武器或线索的说明） -->
+    <img id="modal-extra-img" src="" style="display: none; max-height: 100%; max-width: 30%; object-fit: contain;">
+  </div>
+
+  <!-- 按钮组 -->
+  <div style="display: flex; gap: 20px; margin-top: 30px;">
+    <button id="modal-confirm-btn" class="primary" style="padding: 10px 40px; font-size: 18px; background: #111; color: #fff; border: 2px solid #555; border-radius: 8px; cursor: pointer;">确认使用</button>
+    <button id="modal-cancel-btn" class="ghost" style="padding: 10px 40px; font-size: 18px; background: transparent; color: #ccc; border: 2px solid #555; border-radius: 8px; cursor: pointer;">取消</button>
+  </div>
+
+</div>
+<script src="/socket.io/socket.io.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

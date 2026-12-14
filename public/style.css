@@ -1,0 +1,459 @@
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  
+  /* 👇 新增的 3 行背景图代码 👇 */
+  background-image: url('bg.jpg'); /* 换成你的图片名字 */
+  background-size: cover;          /* 让图片等比例缩放铺满整个屏幕 */
+  background-position: center;     /* 让图片居中显示 */
+  background-attachment: fixed;    /* 滚动网页时背景图固定不动，显得更高级 */
+  background-color: #0a0d18;       /* 图片加载不出来时的兜底深色 */
+  
+  color: #333333; 
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 24px 16px 64px;
+}
+.panel {
+  width: min(860px, 100%);
+  padding: 24px 26px 30px;
+}
+
+.hidden { display: none !important; }
+
+h1 { 
+  color: #1a1a1a; /* 改成深色 */
+}
+#login-panel label { 
+  color: #333; /* 把标签文字改深 */
+}
+h2 { font-size: 14px; color: #9fb0d6; font-weight: 600; margin: 22px 0 10px; letter-spacing: .5px; }
+
+/* 登录 */
+#login-panel label {
+  display: block;
+  margin-bottom: 14px;
+  font-size: 13px;
+  color: #9fb0d6;
+}
+#login-panel input {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 11px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(120, 150, 255, .25);
+  background: rgba(10, 14, 26, .8);
+  color: #e8ecf6;
+  font-size: 15px;
+  outline: none;
+}
+#login-panel input:focus { border-color: #5b8cff; }
+.hint { font-size: 12px; color: #7c8bb0; line-height: 1.7; margin-top: 14px; }
+
+button {
+  cursor: pointer;
+  border: none;
+  border-radius: 10px;
+  font-size: 14px;
+  font-family: inherit;
+  transition: transform .1s, filter .2s, opacity .2s;
+}
+button:active { transform: scale(.98); }
+
+.primary {
+  width: 100%;
+  padding: 13px;
+  background: linear-gradient(135deg, #5b8cff, #8a5bff);
+  color: #fff;
+  font-weight: 600;
+  font-size: 15px;
+}
+.primary:hover { filter: brightness(1.1); }
+
+.ghost {
+  padding: 8px 14px;
+  background: transparent;
+  border: 1px solid rgba(120, 150, 255, .3);
+  color: #9fb0d6;
+}
+
+/* 顶栏 */
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(120, 150, 255, .12);
+}
+.who { font-size: 15px; }
+.who b { color: #ffd479; font-size: 18px; }
+.dot { opacity: .4; margin: 0 6px; }
+
+/* 卡池 */
+.pool-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, .03);
+  margin-bottom: 7px;
+  font-size: 13px;
+}
+.tag {
+  width: 42px;
+  text-align: center;
+  padding: 3px 0;
+  border-radius: 6px;
+  font-weight: 700;
+  font-size: 12px;
+}
+.tag.a     { background: linear-gradient(135deg, #ffd479, #ff9f43); color: #3a2400; }
+.tag.b     { background: linear-gradient(135deg, #b58bff, #7a5bff); color: #fff; }
+.tag.c     { background: linear-gradient(135deg, #5bc8ff, #3d7bff); color: #041a33; }
+.tag.blank { background: #3a4157; color: #b9c4dd; }
+.stock { color: #e8ecf6; }
+.ratio { color: #7c8bb0; margin-left: auto; }
+.badge {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 20px;
+  background: rgba(255, 212, 121, .15);
+  color: #ffd479;
+}
+
+/* 卡槽 */
+.slots {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 14px;
+}
+.card {
+  border-radius: 14px;
+  padding: 18px;
+  min-height: 130px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid rgba(255, 255, 255, .12);
+}
+.card.empty {
+  background: rgba(255, 255, 255, .025);
+  border: 1px dashed rgba(120, 150, 255, .25);
+  color: #59637d;
+  font-size: 13px;
+}
+.card.a     { background: linear-gradient(150deg, rgba(255, 212, 121, .22), rgba(255, 159, 67, .08)); border-color: rgba(255, 212, 121, .5); }
+.card.b     { background: linear-gradient(150deg, rgba(181, 139, 255, .22), rgba(122, 91, 255, .08)); border-color: rgba(181, 139, 255, .5); }
+.card.c     { background: linear-gradient(150deg, rgba(91, 200, 255, .22), rgba(61, 123, 255, .08)); border-color: rgba(91, 200, 255, .5); }
+.card.blank { background: linear-gradient(150deg, rgba(58, 65, 87, .6), rgba(30, 35, 50, .4)); border-color: rgba(120, 130, 160, .35); }
+
+.card-type { font-size: 30px; font-weight: 800; letter-spacing: 1px; }
+.card-name { font-size: 20px; color: #b9c4dd; }
+.use-btn {
+  margin-top: 6px;
+  padding: 8px 16px;
+  background: rgba(255, 255, 255, .12);
+  color: #e8ecf6;
+  font-size: 13px;
+}
+.use-btn:hover { background: rgba(255, 255, 255, .22); }
+
+/* 抽卡按钮 */
+.actions { margin-top: 20px; }
+.draw {
+  width: 100%;
+  padding: 16px;
+  font-size: 16px;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(135deg, #ff6b9d, #ff8a5b, #ffb347);
+  box-shadow: 0 10px 30px rgba(255, 120, 120, .25);
+}
+.draw:hover:not(:disabled) { filter: brightness(1.08); }
+.draw:disabled {
+  background: #2a3147;
+  color: #6b7799;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+/* 日志 */
+.log ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 210px;
+  overflow-y: auto;
+  font-size: 13px;
+  line-height: 1.9;
+  color: #9fb0d6;
+}
+.log li { border-bottom: 1px solid rgba(255, 255, 255, .05); padding: 2px 0; }
+
+@media (max-width: 520px) {
+  .slots { grid-template-columns: 1fr; }
+}
+.admin-user-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 14px;
+  flex-wrap: wrap; /* 让它在窄屏可以换行 */
+}
+/* 卡牌掉落动画 */
+@keyframes dropDown {
+  0% {
+    transform: translateX(-50%) translateY(-200px) scale(1.1); /* 从高处开始，稍微放大 */
+    opacity: 0;
+  }
+  20% {
+    opacity: 1; /* 很快出现 */
+  }
+  60% {
+    transform: translateX(-50%) translateY(20px) scale(1); /* 掉落到坑底，轻微超出 */
+    opacity: 1;
+  }
+  80% {
+    transform: translateX(-50%) translateY(-10px) scale(1); /* 物理回弹 */
+  }
+  100% {
+    transform: translateX(-50%) translateY(0) scale(1); /* 最终停稳 */
+    opacity: 1;
+  }
+}
+
+.animate-drop {
+  animation: dropDown 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+}
+
+/* 给取物口加一个深色的内阴影，看起来像个洞 */
+.vending-hole-shadow {
+  box-shadow: inset 0 15px 20px rgba(0, 0, 0, 0.8);
+  border-radius: 12px;
+}
+/* 👇 强行把全局文字改成深色 👇 */
+h1, h2, label, span, .hint, .card-name, .admin-user-row {
+  color: #222222 !important;
+}
+
+/* 输入框里的字保持清楚 */
+input {
+  color: #ffffff !important; /* 输入框背景是黑的，字还是白色的好 */
+/* 👇 1. 放大“玩家姓名”和“仁慈”的字号 👇 */
+#login-panel label {
+  font-size: 18px !important; /* 原本是 13px，改大 */
+  font-weight: bold !important; /* 加粗一下更清晰 */
+  color: #111 !important; /* 深黑色 */
+}
+
+/* 👇 2. 放大“(点此归零)”的字号 👇 */
+#mercy-zero-zone span {
+  font-size: 16px !important; /* 原本是 12px */
+  color: #333 !important;
+}
+
+/* 👇 3. 放大“仁慈”右上角的数字 (0) 👇 */
+#mercy-value-display {
+  font-size: 22px !important; 
+  color: #d97706 !important; /* 改成深橙色，在灰底上更显眼 */
+}
+
+/* 👇 4. 把“进入游戏”按钮改成黑底白字 👇 */
+#login-btn {
+  background: #111111 !important; /* 纯黑底色 */
+  color: #ffffff !important;      /* 纯白文字 */
+  font-size: 18px !important;     /* 稍微放大一点 */
+  font-weight: bold !important;
+  border: 2px solid #000 !important; /* 加个纯黑边框 */
+  transition: all 0.2s ease-in-out;
+}
+
+/* 鼠标悬停时的效果（变成深灰色，有点光泽感） */
+#login-btn:hover {
+  background: #333333 !important;
+  transform: scale(1.02);
+}
+}
+/* 把登录框里的所有标签文字变大、变黑 */
+#login-panel label,
+#mercy-zero-zone span {
+  font-size: 16px !important;
+  font-weight: bold !important;
+  color: #111111 !important;
+}
+/* ================= 游戏主界面视觉调整 ================= */
+
+/* 1. 全局字体改为黑色（强行覆盖） */
+#user-name, 
+#user-points,
+#game-panel h2,
+.card-name,
+.empty span,
+#upload-btn {
+  color: #111111 !important;
+  font-weight: bold !important;
+}
+
+/* 点数数字稍微加粗 */
+#user-points {
+  font-size: 20px !important;
+}
+
+/* 2. 改变“空位”卡槽的样式，让它在背景上更明显 */
+.card.empty {
+  background: rgba(0, 0, 0, 0.05) !important;
+  border: 2px dashed rgba(0, 0, 0, 0.3) !important;
+}
+
+/* 3. “使用/消耗”按钮改为半透明黑底白字 */
+.use-btn {
+  background: rgba(0, 0, 0, 0.7) !important;
+  color: #ffffff !important;
+  font-weight: bold !important;
+  border: 1px solid #333 !important;
+}
+.use-btn:hover {
+  background: rgba(0, 0, 0, 0.9) !important;
+}
+
+/* 4. “抽卡”按钮改为黑底白字 */
+#draw-btn {
+  background: #111111 !important;
+  color: #ffffff !important;
+  border: 2px solid #000 !important;
+  font-weight: bold !important;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.3) !important;
+}
+#draw-btn:hover:not(:disabled) {
+  background: #333333 !important;
+  transform: scale(1.02);
+}
+
+/* 抽卡按钮禁用时的样子 */
+#draw-btn:disabled {
+  background: #666666 !important;
+  color: #aaaaaa !important;
+  border: 2px solid #444 !important;
+  box-shadow: none !important;
+}
+
+/* 5. “兑换点数”按钮也统一风格 */
+#upload-btn {
+  background: rgba(0, 0, 0, 0.1) !important;
+  border: 2px solid #111 !important;
+}
+#upload-btn:hover {
+  background: rgba(0, 0, 0, 0.2) !important;
+}
+
+/* 6. 切换账号按钮（右上角） */
+#logout-btn {
+  border: 1px solid #111 !important;
+  color: #111 !important;
+  font-weight: bold !important;
+}
+/* ================= 管理员面板专属毛玻璃美化 ================= */
+
+/* 1. 给管理员面板整体加一个大毛玻璃外框 */
+#admin-panel {
+  background: rgba(15, 15, 15, 0.75) !important; /* 深黑半透明 */
+  backdrop-filter: blur(8px) !important;        /* 毛玻璃模糊效果 */
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 20px;
+}
+
+/* 2. 强制把管理员面板里的文字变回白色（覆盖掉全局黑色） */
+#admin-panel h2,
+#admin-panel span,
+#admin-panel .u-name,
+#admin-panel .u-points,
+#admin-panel .admin-user-row,
+#admin-panel #admin-pool-status,
+#admin-panel #weapon-owners-list {
+  color: #ffffff !important;
+}
+
+/* 管理员面板里的黄色高亮字保留并稍微调亮 */
+#admin-panel h2 { color: #ffd479 !important; }
+#admin-panel .u-points b { color: #ffb347 !important; }
+#admin-panel .u-name { color: #5bc8ff !important; } /* 玩家名字用浅蓝色区分 */
+
+/* 3. 优化“增加、扣除、删除”小按钮的显示，统一改为黑底白字 */
+#admin-panel .ghost {
+  background: rgba(0, 0, 0, 0.5) !important;
+  border: 1px solid #555 !important;
+  color: #fff !important;
+  transition: all 0.2s;
+}
+#admin-panel .ghost:hover {
+  background: rgba(0, 0, 0, 0.8) !important;
+}
+
+/* 给“增加”绿字、“扣除”黄字、“删除”红字保留颜色，看得更清楚 */
+#admin-panel .add-btn { color: #52c41a !important; border-color: #52c41a !important; }
+#admin-panel .sub-btn { color: #ffb347 !important; border-color: #ffb347 !important; }
+#admin-panel .delete-btn { color: #ff6b6b !important; border-color: #ff6b6b !important; }
+
+/* 4. 把下方的“武器名单”和“卡池状态”框也改成深色半透明 */
+#weapon-owners-list {
+  background: rgba(255, 255, 255, 0.1) !important; /* 稍微亮一点的黑 */
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+}
+#admin-pool-status {
+  background: rgba(0, 0, 0, 0.5) !important;
+  border-radius: 8px;
+}
+
+/* 5. 刷新按钮也给个深色底 */
+#refresh-admin-btn {
+  background: rgba(255, 255, 255, 0.1) !important;
+  color: #fff !important;
+  border: 1px solid rgba(255, 255, 255, 0.3) !important;
+}
+/* ================= 管理员面板输入框专属美化 ================= */
+
+/* 1. 强制让输入框的字体变成纯白色 */
+#admin-users-list input[type="number"] {
+  color: #ffffff !important; /* 白字 */
+  font-weight: bold !important; /* 加粗 */
+  background-color: rgba(0, 0, 0, 0.6) !important; /* 深黑半透明背景 */
+  border: 1px solid #555 !important;
+  padding: 4px 8px !important;
+  border-radius: 4px !important;
+  outline: none !important;
+}
+
+/* 2. 去掉数字输入框自带的“上下小箭头”（让排版更整齐） */
+#admin-users-list input[type="number"]::-webkit-outer-spin-button,
+#admin-users-list input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+/* 兼容 Firefox */
+#admin-users-list input[type="number"] {
+  -moz-appearance: textfield;
+}
+
+/* 3. 当鼠标点进输入框时，边框微微泛蓝，提示玩家当前在输入 */
+#admin-users-list input[type="number"]:focus {
+  border-color: #5bc8ff !important;
+  box-shadow: 0 0 5px rgba(91, 200, 255, 0.5);
+}
+
+/* 4. 顺便把输入框里的提示文字(placeholder)改灰一点，和白字区分开 */
+#admin-users-list input[type="number"]::placeholder {
+  color: #999 !important;
+}
