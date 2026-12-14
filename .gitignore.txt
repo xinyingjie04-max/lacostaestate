@@ -1,0 +1,4 @@
+node_modules/
+game.db
+game.db-wal
+game.db-shm
