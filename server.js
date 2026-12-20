@@ -10,8 +10,8 @@ const MAX_HOLD = 2;    // 每人同时最多持有张数
 const MAX_POINTS = 999999;
 
 /* ------------------ 数据库 ------------------ */
-const db = new Database(path.join(__dirname, 'game.db'));
-db.pragma('journal_mode = WAL');
+const dbPath = process.env.DB_PATH || path.join(__dirname, 'game.db');
+const db = new Database(dbPath);db.pragma('journal_mode = WAL');
 
 db.exec(`
 CREATE TABLE IF NOT EXISTS pool (
