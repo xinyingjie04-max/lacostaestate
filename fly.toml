@@ -1,6 +1,5 @@
 app = "lacostaestate"
-primary_region = "ams"
-
+primary_region = "fra"
 [build]
 
 [env]

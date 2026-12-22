@@ -199,18 +199,25 @@ app.post('/api/redeem-image', (req, res) => {
   const user = stmt.getUserById.get(userId);
   if (!user) return res.status(404).json({ error: '用户不存在' });
 
-  const lowerName = imageName.toLowerCase();
+  // 1. 先安全解码（防止前端传了 URL 编码），并统一成 NFC 格式（解决苹果手机中文文件名编码不同的问题）
+  let normalizedName = imageName;
+  try {
+    normalizedName = decodeURIComponent(imageName);
+  } catch (e) {}
+  normalizedName = normalizedName.normalize('NFC').toLowerCase();
+
+  // 2. 在字典里查找时，把字典的 key 也统一转成 NFC 再对比
   let rewardPoints = 0;
   let matched = false;
   
   for (const [key, points] of Object.entries(IMAGE_REWARDS)) {
-    if (key.toLowerCase() === lowerName) {
+    const normalizedKey = key.normalize('NFC').toLowerCase();
+    if (normalizedKey === normalizedName) {
       rewardPoints = points;
       matched = true;
       break;
     }
   }
-
   if (!matched) return res.status(400).json({ error: '未知的图片，无法兑换' });
 
   const newPoints = user.points + rewardPoints;
