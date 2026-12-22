@@ -182,7 +182,9 @@ app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
 const IMAGE_REWARDS = {
+  '筹码点数1.png': 1,
   '筹码点数2.png': 2,
+  '筹码点数3.png': 3,
   '筹码点数4.png': 4,
   '筹码点数6.png': 6,
   '筹码点数8.png': 8,
@@ -243,9 +245,9 @@ app.post('/api/login', (req, res) => {
 
   let user = stmt.getUserByName.get(name);
   if (user) {
-    stmt.setPoints.run(points, user.id);
-    db.prepare('UPDATE users SET mercy = ? WHERE id = ?').run(mercy, user.id);
-  } else {
+  // 老用户登录：只更新仁慈值，不覆盖点数！
+  db.prepare('UPDATE users SET mercy = ? WHERE id = ?').run(mercy, user.id);
+} else {
     const id = require('crypto').randomUUID(); // 👈 修复了 crypto 未引入的问题
     stmt.insertUser.run(id, name, points, mercy, Date.now());
     user = { id };
