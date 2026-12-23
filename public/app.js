@@ -424,17 +424,15 @@ $('image-upload').addEventListener('change', async (e) => {
   $('upload-btn').disabled = true;
 
   try {
+    const formData = new FormData();
+    formData.append('image', file);
+    formData.append('userId', userId);
+
     const res = await fetch('/api/redeem-image', {
       method: 'POST',
-      // 👇 重点1：必须告诉后端我们发的是 JSON
-      headers: { 'Content-Type': 'application/json' }, 
-      // 👇 重点2：只把文件名（纯文本）发给后端
-      body: JSON.stringify({ 
-        userId: userId,
-        imageName: file.name  
-      })
+      body: formData
     });
-    
+
     const data = await res.json();
     
     if (res.ok) {

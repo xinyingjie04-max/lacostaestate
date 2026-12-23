@@ -1,3 +1,5 @@
+const multer = require('multer');
+const crypto = require('crypto');
 const path = require('path');
 const http = require('http');
 const express = require('express');
@@ -181,53 +183,40 @@ const io = new Server(server);
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
-const IMAGE_REWARDS = {
-  '筹码点数1.png': 1,
-  '筹码点数2.png': 2,
-  '筹码点数3.png': 3,
-  '筹码点数4.png': 4,
-  '筹码点数6.png': 6,
-  '筹码点数8.png': 8,
-  '筹码点数10.png': 10,
-  '筹码点数20.png': 20,
-  '筹码点数30.png': 30,
-  '筹码点数40.png': 40,
-  '筹码点数50.png': 50,
-  '筹码点数100.png': 100
+const IMAGE_HASH_REWARDS = {
+  '04fcc1126e6cf134fcdffff23166e5d8': 1,
+  'c4ff4c40002de73cebd9b99fd5690f9': 2,
+  'fdd97ebdf69e910a6403246e8b5bb0f0': 3,
+  'd8bdaea5d0f8e7fcdcf784642c82daae': 4,
+  '720a00c36bafc6e7609e896c3c3dfd59': 6,
+  '0f47c4f8786ac03f2befe72cb67d20ef': 8,
+  'dcdee336e711e035528854a2ae60ef89': 10,
+  '4a28e2de77bd8b1da0b1ae352c345802': 20,
+  '34b8029a0ccc6c24fd70c136326c8246': 30,
+  '86538c5721dc00085aa91956873931c9': 40,
+  '1c931c61439ae4568ee59ce264cea22a': 50,
+  'f0ca55fa718ab4fd9852b611201bf566': 100
 };
 
-app.post('/api/redeem-image', (req, res) => {
-  const { userId, imageName } = req.body;
-  console.log('收到上传图片名:', imageName); // 👈 加这一行
+const upload = multer({ storage: multer.memoryStorage() });
+
+app.post('/api/redeem-image', upload.single('image'), (req, res) => {
+  const { userId } = req.body;
   const user = stmt.getUserById.get(userId);
   if (!user) return res.status(404).json({ error: '用户不存在' });
+  if (!req.file) return res.status(400).json({ error: '请上传图片' });
 
-  // 1. 先安全解码（防止前端传了 URL 编码），并统一成 NFC 格式（解决苹果手机中文文件名编码不同的问题）
-  let normalizedName = imageName;
-  try {
-    normalizedName = decodeURIComponent(imageName);
-  } catch (e) {}
-  normalizedName = normalizedName.normalize('NFC').toLowerCase();
+  const hash = crypto.createHash('md5').update(req.file.buffer).digest('hex');
+  const rewardPoints = IMAGE_HASH_REWARDS[hash];
 
-  // 2. 在字典里查找时，把字典的 key 也统一转成 NFC 再对比
-  let rewardPoints = 0;
-  let matched = false;
-  
-  for (const [key, points] of Object.entries(IMAGE_REWARDS)) {
-    const normalizedKey = key.normalize('NFC').toLowerCase();
-    if (normalizedKey === normalizedName) {
-      rewardPoints = points;
-      matched = true;
-      break;
-    }
+  if (!rewardPoints) {
+    return res.status(400).json({ error: '未知的图片，无法兑换' });
   }
-  if (!matched) return res.status(400).json({ error: '未知的图片，无法兑换' });
 
   const newPoints = user.points + rewardPoints;
   db.prepare('UPDATE users SET points = ? WHERE id = ?').run(newPoints, userId);
   res.json({ success: true, newPoints, added: rewardPoints });
 });
-
 function configPayload() {
   return { drawCost: DRAW_COST, maxHold: MAX_HOLD };
 }
