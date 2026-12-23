@@ -198,6 +198,7 @@ const IMAGE_REWARDS = {
 
 app.post('/api/redeem-image', (req, res) => {
   const { userId, imageName } = req.body;
+  console.log('收到上传图片名:', imageName); // 👈 加这一行
   const user = stmt.getUserById.get(userId);
   if (!user) return res.status(404).json({ error: '用户不存在' });
 
